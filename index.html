@@ -1,0 +1,1746 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>☢️ ZONA MERAH: 100 Hari Bertahan</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ff2222">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Zona Merah">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #ff2222;
+  --orange: #ff8800;
+  --yellow: #ffdd00;
+  --green: #00ff88;
+  --blue: #00aaff;
+  --purple: #cc44ff;
+  --bg: #050508;
+  --bg2: #0d0d15;
+  --bg3: #141420;
+  --bg4: #1a1a28;
+  --border: #252535;
+  --text: #e8eaf0;
+  --muted: #8890aa;
+  --glow-red: rgba(255,34,34,0.35);
+  --glow-green: rgba(0,255,136,0.3);
+  --glow-yellow: rgba(255,221,0,0.3);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  font-family: 'Barlow', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  font-size: 16px;
+  cursor: crosshair;
+}
+
+/* Scanline effect */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.03) 0px, rgba(0,0,0,0.03) 1px, transparent 1px, transparent 3px);
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* Noise overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+  pointer-events: none;
+  z-index: 9998;
+  opacity: 0.4;
+}
+
+.app {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 15px;
+  position: relative;
+}
+
+/* === HEADER === */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px 20px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--red);
+  border-radius: 0 0 12px 12px;
+  margin-bottom: 15px;
+  position: relative;
+  overflow: hidden;
+}
+
+.header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255,34,34,0.04), transparent);
+  animation: scanH 3s linear infinite;
+}
+
+@keyframes scanH {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.header-left h1 {
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--red);
+  text-shadow: 0 0 20px var(--glow-red);
+  text-transform: uppercase;
+}
+
+.header-left .subtitle {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.75em;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.day-counter {
+  text-align: right;
+}
+
+.day-counter .day-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 2.8em;
+  font-weight: 700;
+  color: var(--yellow);
+  text-shadow: 0 0 25px var(--glow-yellow);
+  line-height: 1;
+}
+
+.day-counter .day-label {
+  font-size: 0.7em;
+  color: var(--muted);
+  letter-spacing: 2px;
+}
+
+.day-progress-bar {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--yellow), var(--orange));
+  transition: width 0.5s ease;
+  box-shadow: 0 0 10px var(--glow-yellow);
+}
+
+/* === STATUS GRID === */
+.status-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media(max-width: 600px) {
+  .status-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.stat-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px 10px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.3s;
+}
+
+.stat-card.critical {
+  border-color: var(--red);
+  animation: critPulse 1s ease-in-out infinite;
+}
+
+@keyframes critPulse {
+  0%,100% { box-shadow: 0 0 5px var(--glow-red); }
+  50% { box-shadow: 0 0 20px var(--glow-red); }
+}
+
+.stat-icon { font-size: 1.3em; margin-bottom: 4px; }
+.stat-label { font-size: 0.72em; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700; }
+.stat-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.6em;
+  font-weight: 700;
+  line-height: 1.1;
+  margin: 3px 0;
+}
+
+.stat-bar {
+  height: 4px;
+  background: var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  margin-top: 6px;
+}
+.stat-fill { height: 100%; border-radius: 2px; transition: width 0.4s ease; }
+
+.hp-val { color: #ff5555; }
+.hp-fill { background: linear-gradient(90deg, #aa2222, #ff5555); }
+
+.hunger-val { color: #ffaa33; }
+.hunger-fill { background: linear-gradient(90deg, #cc7700, #ffaa33); }
+
+.thirst-val { color: #44aaff; }
+.thirst-fill { background: linear-gradient(90deg, #2277cc, #44aaff); }
+
+.rad-val { color: #44ff44; }
+.rad-fill { background: linear-gradient(90deg, #228822, #44ff44); }
+
+.san-val { color: #dd44ff; }
+.san-fill { background: linear-gradient(90deg, #881199, #dd44ff); }
+
+/* === TABS === */
+.tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar { display: none; }
+
+.tab {
+  flex: 1;
+  min-width: 70px;
+  padding: 10px 8px;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  cursor: pointer;
+  border-radius: 6px;
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-weight: 600;
+  font-size: 0.85em;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: nowrap;
+  transition: all 0.2s;
+  user-select: none;
+}
+
+.tab:hover:not(.active) { background: var(--bg3); border-color: #333345; color: var(--text); }
+
+.tab.active {
+  background: linear-gradient(135deg, rgba(255,34,34,0.2), rgba(255,34,34,0.05));
+  border-color: var(--red);
+  color: white;
+  box-shadow: 0 0 15px rgba(255,34,34,0.2);
+}
+
+/* === PANELS === */
+.panel { display: none; animation: fadeUp 0.3s ease; }
+.panel.active { display: block; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === ACTIONS === */
+.actions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+@media(max-width: 500px) {
+  .actions-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+.btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 14px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-weight: 600;
+  font-size: 0.85em;
+  letter-spacing: 1px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.15s;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(255,255,255,0.1), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.btn:active::after { opacity: 1; }
+.btn:active { transform: scale(0.95); }
+.btn:disabled { opacity: 0.3; cursor: not-allowed; pointer-events: none; }
+
+.btn:hover:not(:disabled) {
+  border-color: #444455;
+  background: var(--bg4);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+
+.btn-icon { font-size: 1.6em; }
+.btn-text { font-size: 0.88em; color: var(--muted); }
+
+.btn-next {
+  grid-column: span 2;
+  background: linear-gradient(135deg, rgba(255,34,34,0.2), rgba(200,0,0,0.1));
+  border-color: var(--red);
+  color: white;
+}
+
+.btn-next:hover:not(:disabled) {
+  background: linear-gradient(135deg, rgba(255,34,34,0.35), rgba(200,0,0,0.2));
+  box-shadow: 0 4px 20px rgba(255,34,34,0.3);
+}
+
+/* === EVENT LOG === */
+.log-wrap {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--red);
+  border-radius: 8px;
+  padding: 12px;
+  height: 220px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
+}
+
+.log-wrap::-webkit-scrollbar { width: 4px; }
+.log-wrap::-webkit-scrollbar-thumb { background: #333345; border-radius: 2px; }
+
+.log-entry {
+  padding: 7px 10px;
+  margin-bottom: 5px;
+  border-left: 3px solid var(--border);
+  border-radius: 0 6px 6px 0;
+  font-size: 0.92em;
+  background: rgba(255,255,255,0.02);
+  line-height: 1.5;
+  animation: logSlide 0.3s ease;
+}
+
+@keyframes logSlide {
+  from { opacity: 0; transform: translateX(-10px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+.log-entry .day-tag {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.8em;
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+.log-danger { border-left-color: var(--red); background: rgba(255,34,34,0.06); }
+.log-success { border-left-color: var(--green); background: rgba(0,255,136,0.06); }
+.log-warning { border-left-color: var(--orange); background: rgba(255,136,0,0.06); }
+.log-info { border-left-color: var(--blue); background: rgba(0,170,255,0.06); }
+.log-event { border-left-color: var(--purple); background: rgba(204,68,255,0.06); }
+
+/* === QUICK INV === */
+.quick-inv {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.inv-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  text-align: center;
+}
+
+.inv-icon { font-size: 1.5em; margin-bottom: 3px; }
+.inv-name { font-size: 0.65em; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.inv-val {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 1.4em;
+  font-weight: 700;
+  color: var(--green);
+}
+
+/* === BASE PANEL === */
+.base-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.room-card {
+  aspect-ratio: 1;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+  padding: 10px;
+}
+
+.room-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 0%, rgba(255,221,0,0.06), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.room-card:hover:not(.locked) { border-color: var(--yellow); transform: scale(1.04); }
+.room-card:hover:not(.locked)::before { opacity: 1; }
+
+.room-card.built {
+  border-color: var(--green);
+  background: rgba(0,255,136,0.05);
+}
+
+.room-card.locked { opacity: 0.25; cursor: not-allowed; }
+
+.room-icon { font-size: 2em; margin-bottom: 5px; }
+.room-name { font-size: 0.82em; color: var(--muted); text-align: center; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; }
+.room-level {
+  position: absolute;
+  top: 5px; right: 5px;
+  background: var(--yellow);
+  color: black;
+  font-size: 0.65em;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.room-cost { font-size: 0.68em; color: var(--orange); margin-top: 3px; font-family: 'IBM Plex Mono', monospace; }
+
+/* === SKILLS PANEL === */
+.skill-branches {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 15px;
+}
+
+.skill-branch {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 15px;
+}
+
+.branch-header {
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-size: 1.1em;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+  color: var(--yellow);
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+}
+
+.skill-node {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+
+.skill-node:hover:not(.locked):not(.maxed) { border-color: var(--yellow); transform: translateX(4px); }
+.skill-node.unlocked { border-color: var(--green); background: rgba(0,255,136,0.05); }
+.skill-node.maxed { border-color: var(--yellow); background: rgba(255,221,0,0.05); cursor: default; }
+.skill-node.locked { opacity: 0.4; cursor: not-allowed; }
+
+.skill-name { font-weight: 700; font-size: 0.9em; display: flex; justify-content: space-between; margin-bottom: 4px; }
+.skill-lv { font-family: 'IBM Plex Mono', monospace; color: var(--yellow); font-size: 0.85em; }
+.skill-desc { font-size: 0.88em; color: var(--muted); margin-bottom: 6px; line-height: 1.4; }
+.skill-cost { font-size: 0.75em; color: var(--purple); font-weight: 600; }
+
+.mp-badge {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  background: linear-gradient(135deg, #6600cc, #9900ff);
+  padding: 8px 16px;
+  border-radius: 20px;
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700;
+  font-size: 0.9em;
+  box-shadow: 0 4px 15px rgba(153,0,255,0.4);
+  z-index: 100;
+  display: none;
+  border: 1px solid rgba(153,0,255,0.5);
+}
+
+.mp-badge.show { display: block; }
+
+/* === FACTIONS === */
+.faction-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px;
+}
+
+.faction-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 18px;
+  cursor: pointer;
+  transition: all 0.25s;
+  position: relative;
+  overflow: hidden;
+}
+
+.faction-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.faction-card:hover { transform: translateY(-3px); }
+.faction-card.active { box-shadow: 0 0 20px rgba(255,221,0,0.2); border-color: var(--yellow); }
+.faction-card.joined { border-color: var(--green); background: rgba(0,255,136,0.05); }
+
+.faction-icon { font-size: 2.2em; margin-bottom: 8px; }
+.faction-name { font-family: 'Barlow', sans-serif; font-size: inherit; font-size: 1.15em; font-weight: 700; letter-spacing: 2px; margin-bottom: 6px; }
+.faction-desc { font-size: 0.88em; color: var(--muted); line-height: 1.5; margin-bottom: 10px; }
+.faction-bonus { font-size: 0.78em; color: var(--yellow); background: rgba(255,221,0,0.08); padding: 6px 10px; border-radius: 5px; border-left: 2px solid var(--yellow); }
+.faction-rep-bar { margin-top: 10px; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.faction-rep-fill { height: 100%; background: linear-gradient(90deg, var(--green), var(--yellow)); border-radius: 2px; transition: width 0.5s; }
+.faction-rep-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.82em; color: var(--muted); margin-top: 4px; }
+
+/* === CRAFTING === */
+.craft-list { display: grid; gap: 8px; }
+.craft-item {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: border-color 0.2s;
+}
+.craft-item:hover { border-color: #333345; }
+.craft-left { display: flex; align-items: center; gap: 12px; }
+.craft-icon { font-size: 1.8em; }
+.craft-name { font-weight: 700; font-size: 0.92em; margin-bottom: 3px; }
+.craft-cost { font-size: 0.82em; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+.craft-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-weight: 600;
+  font-size: 0.85em;
+  letter-spacing: 1px;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+.craft-btn:hover { border-color: var(--green); color: var(--green); }
+.craft-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+/* === CHOICE MODAL === */
+.choice-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.92);
+  z-index: 2000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  backdrop-filter: blur(8px);
+}
+
+.choice-overlay.open { display: flex; }
+
+.choice-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--yellow);
+  border-radius: 14px;
+  padding: 28px;
+  max-width: 480px;
+  width: 100%;
+  animation: popIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+
+@keyframes popIn {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.choice-title {
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-size: 1.4em;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--yellow);
+  margin-bottom: 8px;
+}
+
+.choice-desc {
+  font-size: 0.92em;
+  color: var(--muted);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.choice-btns { display: grid; gap: 8px; }
+
+.choice-btn {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  color: var(--text);
+  padding: 14px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-align: left;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.choice-btn:hover { border-color: var(--yellow); color: var(--yellow); transform: translateX(4px); }
+.choice-btn .choice-icon { font-size: 1.3em; }
+
+/* === ENDING MODAL === */
+.ending-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.97);
+  z-index: 3000;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.ending-overlay.open { display: flex; }
+
+.ending-box {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 36px;
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  animation: popIn 0.5s cubic-bezier(0.175,0.885,0.32,1.275);
+}
+
+.ending-emoji { font-size: 4em; margin-bottom: 10px; animation: bounce 1s ease infinite; }
+
+@keyframes bounce {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.ending-title {
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-size: 2em;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+
+.ending-win { color: var(--yellow); text-shadow: 0 0 20px var(--glow-yellow); }
+.ending-lose { color: var(--red); text-shadow: 0 0 20px var(--glow-red); }
+
+.ending-desc {
+  color: var(--muted);
+  font-size: 0.95em;
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.ending-stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.ending-stat {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+
+.ending-stat-val { font-size: 1.4em; font-weight: 700; color: var(--yellow); }
+.ending-stat-label { font-size: 0.7em; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+.btn-restart {
+  background: linear-gradient(135deg, rgba(255,34,34,0.3), rgba(200,0,0,0.15));
+  border: 1px solid var(--red);
+  color: white;
+  padding: 14px 32px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-size: 1.1em;
+  font-weight: 700;
+  letter-spacing: 2px;
+  transition: all 0.2s;
+}
+
+.btn-restart:hover {
+  background: linear-gradient(135deg, rgba(255,34,34,0.5), rgba(200,0,0,0.3));
+  box-shadow: 0 0 20px var(--glow-red);
+  transform: scale(1.03);
+}
+
+/* Alert toast */
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--bg3);
+  border: 1px solid var(--yellow);
+  border-radius: 8px;
+  padding: 12px 20px;
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-size: 1em;
+  font-weight: 600;
+  letter-spacing: 1px;
+  z-index: 4000;
+  transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  max-width: 300px;
+  text-align: center;
+  color: var(--yellow);
+  box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+}
+
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* section headers */
+.section-header {
+  font-family: 'Barlow', sans-serif; font-size: inherit;
+  font-size: 0.75em;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  margin-top: 14px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.section-header::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+</style>
+</head>
+<body>
+
+<div class="mp-badge" id="mp-badge">🧬 <span id="mp-val">0</span> MP</div>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-left">
+      <h1>☢ ZONA MERAH</h1>
+      <div class="subtitle">PROTOKOL BERTAHAN — UNIT ALFA</div>
+    </div>
+    <div class="day-counter">
+      <div class="day-num" id="day-num">1</div>
+      <div class="day-label">HARI / 100</div>
+    </div>
+    <div class="day-progress-bar" id="day-progress" style="width:1%"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="status-grid">
+    <div class="stat-card" id="card-hp">
+      <div class="stat-icon">❤️</div>
+      <div class="stat-label">Nyawa</div>
+      <div class="stat-val hp-val" id="val-hp">100</div>
+      <div class="stat-bar"><div class="stat-fill hp-fill" id="bar-hp" style="width:100%"></div></div>
+    </div>
+    <div class="stat-card" id="card-hunger">
+      <div class="stat-icon">🍖</div>
+      <div class="stat-label">Lapar</div>
+      <div class="stat-val hunger-val" id="val-hunger">100</div>
+      <div class="stat-bar"><div class="stat-fill hunger-fill" id="bar-hunger" style="width:100%"></div></div>
+    </div>
+    <div class="stat-card" id="card-thirst">
+      <div class="stat-icon">💧</div>
+      <div class="stat-label">Haus</div>
+      <div class="stat-val thirst-val" id="val-thirst">100</div>
+      <div class="stat-bar"><div class="stat-fill thirst-fill" id="bar-thirst" style="width:100%"></div></div>
+    </div>
+    <div class="stat-card" id="card-rad">
+      <div class="stat-icon">☢️</div>
+      <div class="stat-label">Radiasi</div>
+      <div class="stat-val rad-val" id="val-rad">0</div>
+      <div class="stat-bar"><div class="stat-fill rad-fill" id="bar-rad" style="width:0%"></div></div>
+    </div>
+    <div class="stat-card" id="card-san">
+      <div class="stat-icon">🧠</div>
+      <div class="stat-label">Waras</div>
+      <div class="stat-val san-val" id="val-san">100</div>
+      <div class="stat-bar"><div class="stat-fill san-fill" id="bar-san" style="width:100%"></div></div>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <div class="tab active" data-tab="survival">🏠 SURVIVE</div>
+    <div class="tab" data-tab="base">🏗️ BASE</div>
+    <div class="tab" data-tab="skills">🧬 MUTASI</div>
+    <div class="tab" data-tab="factions">⚔️ FAKSI</div>
+    <div class="tab" data-tab="crafting">🔨 CRAFT</div>
+  </div>
+
+  <!-- PANEL: SURVIVAL -->
+  <div class="panel active" id="panel-survival">
+
+    <div class="section-header">Aksi <span id="stamina-display" style="color:var(--yellow);font-family:'IBM Plex Mono',monospace;font-size:1em;letter-spacing:0">⚡ 3/3</span></div>
+    <div class="actions-grid">
+      <button class="btn" id="btn-scavenge" onclick="G.scavenge()">
+        <span class="btn-icon">🔍</span>
+        <span class="btn-text">CARI</span>
+      </button>
+      <button class="btn" id="btn-eat" onclick="G.eat()">
+        <span class="btn-icon">🍖</span>
+        <span class="btn-text">MAKAN</span>
+      </button>
+      <button class="btn" id="btn-drink" onclick="G.drink()">
+        <span class="btn-icon">💧</span>
+        <span class="btn-text">MINUM</span>
+      </button>
+      <button class="btn" id="btn-rest" onclick="G.rest()">
+        <span class="btn-icon">😴</span>
+        <span class="btn-text">TIDUR</span>
+      </button>
+      <button class="btn" id="btn-explore" onclick="G.explore()">
+        <span class="btn-icon">🗺️</span>
+        <span class="btn-text">JELAJAH</span>
+      </button>
+      <button class="btn" id="btn-meds" onclick="G.useMeds()">
+        <span class="btn-icon">💊</span>
+        <span class="btn-text">OBAT</span>
+      </button>
+      <button class="btn btn-next" id="btn-next" onclick="G.nextDay()">
+        <span class="btn-icon">⏭️</span>
+        <span class="btn-text">LANJUT HARI</span>
+      </button>
+    </div>
+
+    <div class="section-header">Log Kejadian</div>
+    <div class="log-wrap" id="event-log">
+      <div class="log-entry log-info"><span class="day-tag">[H1]</span>Selamat datang, Penyintas. Bertahanlah 100 hari di zona nuklir.</div>
+    </div>
+
+    <div class="section-header">Inventaris</div>
+    <div class="quick-inv">
+      <div class="inv-card"><div class="inv-icon">🍖</div><div class="inv-name">Makanan</div><div class="inv-val" id="inv-food">5</div></div>
+      <div class="inv-card"><div class="inv-icon">💧</div><div class="inv-name">Air</div><div class="inv-val" id="inv-water">5</div></div>
+      <div class="inv-card"><div class="inv-icon">💊</div><div class="inv-name">Obat</div><div class="inv-val" id="inv-meds">2</div></div>
+      <div class="inv-card"><div class="inv-icon">🔩</div><div class="inv-name">Material</div><div class="inv-val" id="inv-mat">3</div></div>
+    </div>
+  </div>
+
+  <!-- PANEL: BASE -->
+  <div class="panel" id="panel-base">
+    <div class="section-header">Bangun Shelter</div>
+    <div class="base-grid" id="base-grid"></div>
+    <div style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:14px;font-size:0.85em;color:var(--muted);line-height:1.7;">
+      ⚠️ Klik ruangan untuk membangun atau upgrade. Setiap ruangan memberikan bonus pasif harian.
+    </div>
+  </div>
+
+  <!-- PANEL: SKILLS -->
+  <div class="panel" id="panel-skills">
+    <div class="section-header">Pohon Mutasi — <span id="mp-display">0</span> MP tersisa</div>
+    <div class="skill-branches" id="skill-tree"></div>
+  </div>
+
+  <!-- PANEL: FACTIONS -->
+  <div class="panel" id="panel-factions">
+    <div class="section-header">Pilih Faksi</div>
+    <div class="faction-cards" id="faction-cards"></div>
+  </div>
+
+  <!-- PANEL: CRAFTING -->
+  <div class="panel" id="panel-crafting">
+    <div class="section-header">Workshop Kerajinan</div>
+    <div class="craft-list" id="craft-list"></div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- CHOICE MODAL -->
+<div class="choice-overlay" id="choice-overlay">
+  <div class="choice-box">
+    <div class="choice-title" id="choice-title">PILIHAN</div>
+    <div class="choice-desc" id="choice-desc"></div>
+    <div class="choice-btns" id="choice-btns"></div>
+  </div>
+</div>
+
+<!-- ENDING MODAL -->
+<div class="ending-overlay" id="ending-overlay">
+  <div class="ending-box">
+    <div class="ending-emoji" id="end-emoji">🏆</div>
+    <div class="ending-title" id="end-title">SURVIVOR</div>
+    <div class="ending-desc" id="end-desc"></div>
+    <div class="ending-stats-grid" id="end-stats"></div>
+    <button class="btn-restart" onclick="G.restart()">↺ MAIN LAGI</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const ROOMS = [
+  { id:'shelter',   name:'Shelter',    icon:'🏠', cost:3, bonus:'Tidur +10 HP', desc:'Perlindungan dasar dari radiasi.', effect: g => g.baseRegen += 5 },
+  { id:'purifier',  name:'Purifier',   icon:'🚰', cost:4, bonus:'+2 Air/hari',  desc:'Filter air hujan radioaktif.',     effect: g => g.baseWater += 2 },
+  { id:'farm',      name:'Farm',       icon:'🌿', cost:5, bonus:'+1 Makan/hari',desc:'Tanaman mutasi dalam shelter.',     effect: g => g.baseMat += 1 },
+  { id:'lab',       name:'Lab',        icon:'🔬', cost:6, bonus:'+3 MP/event',  desc:'Riset mutasi akselerasi.',          effect: g => g.labBonus = true },
+  { id:'armory',    name:'Armory',     icon:'🛡️', cost:5, bonus:'Lindungi dari razia', desc:'Senjata dan pertahanan.',    effect: g => g.armoryBuilt = true },
+  { id:'comms',     name:'Komsat',     icon:'📡', cost:4, bonus:'-30% event buruk', desc:'Intelijen zona nuklir.',        effect: g => g.commsBuilt = true },
+  { id:'clinic',    name:'Klinik',     icon:'🏥', cost:6, bonus:'Obat +1/hari', desc:'Produksi medis harian.',           effect: g => g.clinicBuilt = true },
+  { id:'workshop',  name:'Workshop',   icon:'🔧', cost:3, bonus:'Buka craft baru', desc:'Workshop lengkap.',              effect: g => g.workshopBuilt = true },
+  { id:'vault',     name:'Vault',      icon:'💎', cost:8, bonus:'Max inv +20', desc:'Penyimpanan ultra-aman.',           effect: g => g.vaultBuilt = true },
+];
+
+const SKILLS = {
+  survival: {
+    title: '⚔️ KETAHANAN',
+    nodes: [
+      { id:'tough',     name:'Kulit Baja',  desc:'Damage dari lapar/haus -30%',  cost:2, max:3, effect: (g,lv) => g.damageReduce = 0.1 * lv },
+      { id:'scavpro',   name:'Scavenger',   desc:'Hasil Cari +50% per level',     cost:2, max:3, effect: (g,lv) => g.scavMult = 1 + 0.25*lv },
+      { id:'athlete',   name:'Atlet',       desc:'Max Stamina +1 per level (lebih banyak aksi/hari)',  cost:3, max:2, effect: (g,lv) => { g.staminaMax = 3 + lv; g.staminaLeft = Math.min(g.staminaLeft+1, g.staminaMax); } },
+    ]
+  },
+  bio: {
+    title: '🧬 BIO-ADAPTASI',
+    nodes: [
+      { id:'radres',    name:'Radiasi Resist', desc:'Radiasi masuk -20%/lv',     cost:2, max:3, effect: (g,lv) => g.radResist = 0.15*lv },
+      { id:'regen',     name:'Regen Otomatis', desc:'+3 HP/hari per level',      cost:3, max:3, effect: (g,lv) => g.baseRegen += 3 },
+      { id:'mutant',    name:'Tubuh Mutan',    desc:'Radiasi tinggi = +bonus',   cost:4, max:1, effect: (g) => g.mutantBody = true },
+    ]
+  },
+  mind: {
+    title: '🧠 KETEGUHAN',
+    nodes: [
+      { id:'calm',    name:'Pikiran Tenang', desc:'Sanity turun 50% lebih lambat', cost:2, max:2, effect: (g,lv) => g.sanDecayReduce = 0.25*lv },
+      { id:'leader',  name:'Pemimpin',       desc:'Rep faksi +10/event',           cost:3, max:1, effect: (g) => g.leaderBonus = true },
+      { id:'hoarder', name:'Penimbun',       desc:'Makan & air +3 saat scavenge',  cost:3, max:2, effect: (g,lv) => g.hoardBonus = lv*2 },
+    ]
+  }
+};
+
+const FACTIONS = {
+  military: { name:'MILITER', icon:'🎖️', color:'#4488ff', desc:'Disiplin tinggi, perlengkapan tempur. Cocok untuk gaya agresif.', bonus:'Eksplorasi hasilkan 2x material', rep:0 },
+  scientists:{ name:'ILMUWAN', icon:'🔬', color:'#00ff88', desc:'Teknologi mutasi terdepan. Bonus riset dan medis.', bonus:'+1 MP per hari', rep:0 },
+  guardians:{ name:'PENJAGA', icon:'🛡️', color:'#ff8844', desc:'Pelindung komunitas survivor. Pantang menyerah demi orang lain. Berani tapi berkorban.', bonus:'HP tidak pernah turun di bawah 10 saat melindungi orang lain', rep:0 },
+  merchants:{ name:'PEDAGANG', icon:'💰', color:'#ffdd00', desc:'Jaringan dagang luas. Stabilitas dan sumber daya melimpah.', bonus:'+2 makanan & air per hari', rep:0 },
+};
+
+const CRAFTING = [
+  { id:'medkit',  name:'MedKit Darurat', icon:'🩹', cost:{ mat:2, meds:1 }, result:{ meds:2 }, desc:'Mat x2 + Obat x1 → Obat x2' },
+  { id:'purwater',name:'Air Murni x3',   icon:'🫙', cost:{ mat:1 }, result:{ water:3 }, desc:'Mat x1 → Air x3' },
+  { id:'ration',  name:'Ransum Darurat', icon:'🥫', cost:{ mat:2 }, result:{ food:3 }, desc:'Mat x2 → Makanan x3' },
+  { id:'radsuit', name:'Baju Anti-Rad',  icon:'🥼', cost:{ mat:3, meds:1 }, result:{ radReduce:20 }, desc:'Mat x3 + Obat x1 → Rad -20' },
+];
+
+// Interactive events with choices
+const CHOICE_EVENTS = [
+  {
+    title:'PENYINTAS TERLUKA',
+    desc:'Kamu menemukan seseorang dengan luka radiasi parah. Dia meminta bantuan.',
+    choices:[
+      { icon:'❤️', text:'Berikan 2 Makanan & 1 Obat', effect: g => {
+          if(g.inv.food>=2 && g.inv.meds>=1){
+            g.inv.food-=2; g.inv.meds-=1;
+            const repBonus = g.faction === 'guardians' ? 30 : 15;
+            g.gainRep(repBonus);
+            if(g.faction === 'guardians') { g.stats.san = Math.min(100, g.stats.san + 10); }
+            g.toast(`Survivor bersyukur. +${repBonus} Rep${g.faction==='guardians'?' 🛡️ +10 Sanity':''}`);
+          } else g.log('Kamu tak punya cukup. Dia berlalu dengan sedih.','warning');
+      }},
+      { icon:'🤝', text:'Hanya tunjukkan arah shelter', effect: g => { g.gainRep(5); g.toast('+5 Rep'); } },
+      { icon:'🏃', text:'Tinggalkan (hemat sumber daya)', effect: g => { g.stats.san -= 8; g.log('Perasaan bersalah menghantui. -8 Sanity','warning'); } },
+    ]
+  },
+  {
+    title:'SINYAL MISTERIUS',
+    desc:'Radiomu menangkap sinyal terenkripsi. Mengikutinya beresiko, mengabaikannya mungkin membuang peluang besar.',
+    choices:[
+      { icon:'📡', text:'Lacak sinyal (resiko eksplorasi)', effect: g => {
+          if(Math.random()<0.6){ g.inv.mat+=4; g.inv.meds+=2; g.log('Cache persediaan ditemukan! +4 Mat, +2 Obat','success'); }
+          else { g.stats.hp -= 15; g.stats.rad += 10; g.log('Jebakan! Ambushed! -15 HP, +10 Rad','danger'); }
+      }},
+      { icon:'🔕', text:'Abaikan, terlalu berbahaya', effect: g => { g.log('Sinyal menghilang. Pilihan aman.','info'); } },
+    ]
+  },
+  {
+    title:'BADAI RADIASI MENDATANG',
+    desc:'Detektor radiasi berbunyi. Badai nuklir kelas 3 dalam 1 jam. Pilih responmu.',
+    choices:[
+      { icon:'🏠', text:'Bertahan dalam shelter (aman)', effect: g => { g.stats.san -= 3; g.log('Menunggu badai berlalu. -3 Sanity karena stress.','info'); } },
+      { icon:'🏃', text:'Cari shelter yang lebih baik', effect: g => {
+          if(Math.random()<0.5){ g.inv.food+=3; g.log('Shelter kosong! +3 Makanan','success'); }
+          else { g.stats.rad += 20; g.log('Terpapar badai! +20 Rad','danger'); }
+      }},
+      { icon:'💊', text:'Minum obat preventif (-1 Obat)', effect: g => {
+          if(g.inv.meds>0){ g.inv.meds--; g.stats.rad+=5; g.log('Obat membantu. Hanya +5 Rad.','warning'); }
+          else g.log('Tidak ada obat. Badai datang!','danger');
+      }},
+    ]
+  },
+  {
+    title:'PEDAGANG MISTERIUS',
+    desc:'Seorang pria bertopeng menawarkan barang dagangan. Harganya mencurigakan.',
+    choices:[
+      { icon:'💰', text:'Beli paket makanan (3 Mat)', effect: g => {
+          if(g.inv.mat>=3){ g.inv.mat-=3; g.inv.food+=6; g.log('Makanan berkualitas! +6 Makan','success'); }
+          else g.log('Material tidak cukup.','warning');
+      }},
+      { icon:'💊', text:'Beli obat langka (4 Mat)', effect: g => {
+          if(g.inv.mat>=4){ g.inv.mat-=4; g.inv.meds+=3; g.log('Obat langka! +3 Meds','success'); }
+          else g.log('Material tidak cukup.','warning');
+      }},
+      { icon:'🚫', text:'Tolak, pedagang tidak bisa dipercaya', effect: g => { g.log('Pilihan bijak. Pedagang pergi.','info'); } },
+    ]
+  },
+  {
+    title:'KELOMPOK ANAK-ANAK',
+    desc:'5 anak yatim piatu mendekati sheltermu. Mereka kelaparan dan ketakutan.',
+    choices:[
+      { icon:'🏠', text:'Tampung semua (habiskan 4 Makan)', effect: g => {
+          if(g.inv.food>=4){
+            g.inv.food-=4;
+            const repBonus = g.faction === 'guardians' ? 50 : 25;
+            const sanBonus = g.faction === 'guardians' ? 25 : 15;
+            g.gainRep(repBonus); g.stats.san = Math.min(100, g.stats.san + sanBonus);
+            g.log(`Kamu pahlawan! +${repBonus} Rep, +${sanBonus} Sanity${g.faction==='guardians'?' 🛡️ Penjaga sejati!':''}`, 'success');
+          } else g.log('Makanan tidak cukup untuk semua.','danger');
+      }},
+      { icon:'🍞', text:'Beri makan saja (2 Makan)', effect: g => {
+          if(g.inv.food>=2){ g.inv.food-=2; g.gainRep(10); g.log('+10 Rep. Anak-anak melanjutkan perjalanan.','info'); }
+          else g.log('Tidak ada makanan yang bisa diberikan.','warning');
+      }},
+      { icon:'😔', text:'Tidak bisa membantu', effect: g => { g.stats.san -= 20; g.log('Tangisan mereka memenuhi pikiranmu. -20 Sanity','danger'); } },
+    ]
+  },
+];
+
+const PASSIVE_EVENTS = [
+  { text:'☢️ Badai radiasi kecil!', type:'danger', effect: g => g.stats.rad += 10 },
+  { text:'🔊 Suara tembakan jauh...', type:'warning', effect: g => g.stats.san -= 5 },
+  { text:'🌿 Menemukan tumbuhan yang bisa dimakan', type:'success', effect: g => g.inv.food += 2 },
+  { text:'📻 Lagu lama dari radio tua. Nostalgia.', type:'info', effect: g => g.stats.san += 8 },
+  { text:'🧬 Mutasi spontan! +2 MP', type:'success', effect: g => g.mp += 2 },
+  { text:'🌧️ Hujan asam ringan... radiasi naik', type:'danger', effect: g => g.stats.rad += 7 },
+  { text:'👻 Halusinasi menghampiri... sanity terkuras', type:'danger', effect: g => g.stats.san -= 12 },
+  { text:'💎 Cache persediaan tersembunyi!', type:'success', effect: g => { g.inv.mat += 3; g.inv.food += 2; } },
+  { text:'⚡ Generator mati sebentar. Stres.', type:'warning', effect: g => g.stats.san -= 5 },
+  { text:'🕊️ Burung mutan singgah. Pertanda baik?', type:'info', effect: g => g.stats.san += 5 },
+];
+
+class Game {
+  constructor() { this.init(); }
+
+  init() {
+    this.day = 1;
+    this.over = false;
+    this.stats = { hp:100, hunger:100, thirst:100, rad:0, san:100 };
+    this.inv = { food:7, water:7, meds:3, mat:5 };
+    this.mp = 0;
+    this.skillLevels = {};
+    this.rooms = {};
+    this.faction = null;
+    this.factions = JSON.parse(JSON.stringify(FACTIONS));
+    this.choiceQueue = [];
+    // Stamina harian - reset setiap hari
+    this.staminaMax = 3;   // max aksi Cari+Jelajah per hari
+    this.staminaLeft = 3;  // sisa hari ini
+    this.restedToday = false;
+    // bonuses
+    this.baseRegen = 0;
+    this.baseWater = 0;
+    this.baseFoodGen = 0;
+    this.scavMult = 1;
+    this.radResist = 0;
+    this.sanDecayReduce = 0;
+    this.damageReduce = 0;
+    this.labBonus = false;
+    this.armoryBuilt = false;
+    this.commsBuilt = false;
+    this.clinicBuilt = false;
+    this.workshopBuilt = false;
+    this.vaultBuilt = false;
+    this.leaderBonus = false;
+    this.hoardBonus = 0;
+    this.exploreBonus = 0;
+    this.mutantBody = false;
+    this.renderAll();
+    this.updateUI();
+  }
+
+  renderAll() {
+    this.renderBase();
+    this.renderSkills();
+    this.renderFactions();
+    this.renderCrafting();
+    // tabs
+    document.querySelectorAll('.tab').forEach(t => {
+      t.onclick = () => {
+        document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+        t.classList.add('active');
+        document.getElementById('panel-'+t.dataset.tab).classList.add('active');
+      };
+    });
+  }
+
+  renderBase() {
+    const g = document.getElementById('base-grid');
+    g.innerHTML = '';
+    ROOMS.forEach(r => {
+      const room = this.rooms[r.id] || { built:false, level:0 };
+      const div = document.createElement('div');
+      div.className = 'room-card' + (room.built ? ' built' : '');
+      div.innerHTML = `
+        <div class="room-icon">${r.icon}</div>
+        <div class="room-name">${r.name}</div>
+        <div class="room-cost">${room.built ? '✅ LV '+room.level : '🔩 '+r.cost+' Mat'}</div>
+        ${room.level > 0 ? `<div class="room-level">LV${room.level}</div>` : ''}
+      `;
+      div.onclick = () => this.buildRoom(r);
+      g.appendChild(div);
+    });
+  }
+
+  buildRoom(r) {
+    if(this.over) return;
+    const room = this.rooms[r.id] || { built:false, level:0 };
+    const cost = r.cost + room.level * 2;
+    if(this.inv.mat < cost) { this.toast(`Butuh ${cost} Material!`); return; }
+    this.inv.mat -= cost;
+    this.rooms[r.id] = { built:true, level: room.level + 1 };
+    r.effect(this);
+    this.log(`🏗️ ${r.name} dibangun/upgrade ke LV${room.level+1}! ${r.bonus}`,'success');
+    this.renderBase();
+    this.updateUI();
+  }
+
+  renderSkills() {
+    const tree = document.getElementById('skill-tree');
+    tree.innerHTML = '';
+    document.getElementById('mp-display').textContent = this.mp;
+    Object.entries(SKILLS).forEach(([branch, data]) => {
+      const div = document.createElement('div');
+      div.className = 'skill-branch';
+      div.innerHTML = `<div class="branch-header">${data.title}</div>`;
+      data.nodes.forEach((node, i) => {
+        const lv = this.skillLevels[node.id] || 0;
+        const maxed = lv >= node.max;
+        const locked = i > 0 && (this.skillLevels[data.nodes[i-1].id] || 0) < 1;
+        const nd = document.createElement('div');
+        nd.className = 'skill-node' + (locked ? ' locked' : lv > 0 ? (maxed ? ' maxed' : ' unlocked') : '');
+        nd.innerHTML = `
+          <div class="skill-name">${node.name}<span class="skill-lv">${lv}/${node.max}</span></div>
+          <div class="skill-desc">${node.desc}</div>
+          <div class="skill-cost">${maxed ? '✅ MAXED' : locked ? '🔒 LOCKED' : `🧬 ${node.cost} MP`}</div>
+        `;
+        if(!locked && !maxed) nd.onclick = () => this.buySkill(branch, node);
+        div.appendChild(nd);
+      });
+      tree.appendChild(div);
+    });
+
+    // MP badge
+    const badge = document.getElementById('mp-badge');
+    document.getElementById('mp-val').textContent = this.mp;
+    badge.classList.toggle('show', this.mp > 0);
+  }
+
+  buySkill(branch, node) {
+    if(this.mp < node.cost) { this.toast(`Butuh ${node.cost} MP!`); return; }
+    this.mp -= node.cost;
+    const lv = (this.skillLevels[node.id] || 0) + 1;
+    this.skillLevels[node.id] = lv;
+    node.effect(this, lv);
+    this.log(`🧬 Skill "${node.name}" LV${lv} terbuka!`,'success');
+    this.renderSkills();
+    this.updateUI();
+  }
+
+  renderFactions() {
+    const fc = document.getElementById('faction-cards');
+    fc.innerHTML = '';
+    Object.entries(this.factions).forEach(([id, f]) => {
+      const div = document.createElement('div');
+      div.className = 'faction-card' + (this.faction === id ? ' joined' : '');
+      div.innerHTML = `
+        <div class="faction-icon">${f.icon}</div>
+        <div class="faction-name" style="color:${f.color}">${f.name}</div>
+        <div class="faction-desc">${f.desc}</div>
+        <div class="faction-bonus">⭐ ${f.bonus}</div>
+        <div class="faction-rep-bar"><div class="faction-rep-fill" style="width:${f.rep}%"></div></div>
+        <div class="faction-rep-label">REP: ${f.rep}/100</div>
+      `;
+      div.onclick = () => {
+        if(this.faction && this.faction !== id) { this.toast('Kamu sudah bergabung dengan faksi lain!'); return; }
+        this.faction = id;
+        this.log(`${f.icon} Bergabung dengan ${f.name}!`,'info');
+        this.renderFactions();
+      };
+      fc.appendChild(div);
+    });
+  }
+
+  renderCrafting() {
+    const cl = document.getElementById('craft-list');
+    cl.innerHTML = '';
+    CRAFTING.forEach(item => {
+      const canCraft = Object.entries(item.cost).every(([k,v]) => this.inv[k] >= v);
+      const div = document.createElement('div');
+      div.className = 'craft-item';
+      div.innerHTML = `
+        <div class="craft-left">
+          <div class="craft-icon">${item.icon}</div>
+          <div>
+            <div class="craft-name">${item.name}</div>
+            <div class="craft-cost">${item.desc}</div>
+          </div>
+        </div>
+        <button class="craft-btn" ${canCraft?'':'disabled'} onclick="G.craft('${item.id}')">BUAT</button>
+      `;
+      cl.appendChild(div);
+    });
+  }
+
+  craft(id) {
+    const item = CRAFTING.find(x => x.id === id);
+    const canCraft = Object.entries(item.cost).every(([k,v]) => this.inv[k] >= v);
+    if(!canCraft) return;
+    Object.entries(item.cost).forEach(([k,v]) => this.inv[k] -= v);
+    if(item.result.meds)  this.inv.meds += item.result.meds;
+    if(item.result.water) this.inv.water += item.result.water;
+    if(item.result.food)  this.inv.food += item.result.food;
+    if(item.result.radReduce) this.stats.rad = Math.max(0, this.stats.rad - item.result.radReduce);
+    this.log(`🔨 Crafted: ${item.name}!`,'success');
+    this.renderCrafting();
+    this.updateUI();
+  }
+
+  scavenge() {
+    if(this.over) return;
+    if(this.staminaLeft <= 0) {
+      this.toast('⚡ Stamina habis! Istirahat atau lanjut hari.');
+      return;
+    }
+    this.staminaLeft--;
+
+    const mult = this.scavMult || 1;
+    const isGuardian = this.faction === 'guardians';
+
+    // Semakin sering keluar, semakin tinggi risiko radiasi (diminishing returns)
+    const timesPenalty = (this.staminaMax - this.staminaLeft); // makin sering, makin berisiko
+    const food  = Math.floor((Math.random()*2+1) * mult);
+    const water = Math.floor((Math.random()*2+1) * mult);
+    const mat   = Math.floor((Math.random()*2) * mult);
+    const meds  = Math.random() < 0.2 ? 1 : 0;
+    // Radiasi makin tinggi setiap kali keluar hari yang sama
+    const radBase = 8 + timesPenalty * 5;
+    const radGain = Math.floor(radBase * (1 - this.radResist) * (Math.random()*0.6+0.7));
+    // Kelaparan & kehausan terkuras setiap aksi
+    const hungerCost = 10;
+    const thirstCost = 12;
+
+    this.inv.food  = Math.min(99, this.inv.food + food);
+    this.inv.water = Math.min(99, this.inv.water + water);
+    this.inv.mat   = Math.min(99, this.inv.mat + mat);
+    this.inv.meds  += meds;
+    this.stats.rad  += radGain;
+    this.stats.hunger = Math.max(0, this.stats.hunger - hungerCost);
+    this.stats.thirst = Math.max(0, this.stats.thirst - thirstCost);
+
+    // Guardian bonus: scavenge sambil melindungi area, bisa temukan korban selamat
+    const guardianTip = isGuardian && Math.random() < 0.3 ? ' 🛡️ +5 Rep (melindungi jalur)' : '';
+    if(isGuardian && Math.random() < 0.3) this.gainRep(5);
+
+    this.log(`🔍 Cari [Stamina: ${this.staminaLeft}/${this.staminaMax}]: +${food}🍖 +${water}💧 +${mat}🔩${meds?' +1💊':''} +${radGain}☢️ -${hungerCost}🍖 -${thirstCost}💧${guardianTip}`, 'info');
+
+    if(this.staminaLeft === 0) this.log('⚡ Stamina habis hari ini. Istirahat atau lanjut hari.', 'warning');
+
+    this.randomEvent();
+    this.check();
+    this.updateUI();
+  }
+
+  eat() {
+    if(this.over || this.inv.food <= 0 || this.stats.hunger >= 100) return;
+    this.inv.food--;
+    const gain = 25 + (this.rooms['farm']?.level || 0) * 3;
+    this.stats.hunger = Math.min(100, this.stats.hunger + gain);
+    this.log(`🍖 Makan. +${gain} Lapar`,'success');
+    this.check(); this.updateUI();
+  }
+
+  drink() {
+    if(this.over || this.inv.water <= 0 || this.stats.thirst >= 100) return;
+    this.inv.water--;
+    this.stats.thirst = Math.min(100, this.stats.thirst + 30);
+    this.log('💧 Minum. +30 Haus','success');
+    this.check(); this.updateUI();
+  }
+
+  rest() {
+    if(this.over) return;
+    if(this.restedToday) {
+      this.toast('😴 Sudah tidur hari ini! Lanjut hari dulu.');
+      return;
+    }
+    // Tidur butuh kondisi — perut tidak boleh kosong
+    if(this.stats.hunger < 20) {
+      this.toast('🍖 Terlalu lapar untuk tidur nyenyak! Makan dulu.');
+      return;
+    }
+    if(this.stats.thirst < 20) {
+      this.toast('💧 Terlalu haus untuk tidur nyenyak! Minum dulu.');
+      return;
+    }
+
+    this.restedToday = true;
+
+    // Tidur menghabiskan sedikit sumber daya (tubuh tetap butuh energi)
+    const hungerCost = 10;
+    const thirstCost = 10;
+    this.stats.hunger = Math.max(0, this.stats.hunger - hungerCost);
+    this.stats.thirst = Math.max(0, this.stats.thirst - thirstCost);
+
+    // Heal lebih kecil — bukan cheat heal
+    const shelterLv = this.rooms['shelter']?.level || 0;
+    const heal   = 12 + shelterLv * 3;   // max ~24 dengan shelter LV4
+    const sanGain = 10 + shelterLv * 2;  // max ~18
+
+    this.stats.hp  = Math.min(100, this.stats.hp + heal);
+    this.stats.san = Math.min(100, this.stats.san + sanGain);
+
+    this.log(`😴 Tidur: +${heal} HP, +${sanGain} Sanity, -${hungerCost}🍖 -${thirstCost}💧 (1x/hari)`, 'success');
+    this.randomEvent();
+    this.check(); this.updateUI();
+  }
+
+  explore() {
+    if(this.over) return;
+    if(this.staminaLeft <= 0) {
+      this.toast('⚡ Stamina habis! Istirahat atau lanjut hari.');
+      return;
+    }
+    this.staminaLeft--;
+
+    const isMilitary = this.faction === 'military';
+    const isGuardian = this.faction === 'guardians';
+    const timePenalty = (this.staminaMax - this.staminaLeft);
+    const mat    = Math.floor((Math.random()*3+1) * (isMilitary ? 2 : 1));
+    const mp     = this.labBonus ? 2 : 1;
+    const radGain = Math.floor((12 + timePenalty * 6) * (1-this.radResist) * (Math.random()*0.5+0.75));
+    const hungerCost = 15;
+    const thirstCost = 18;
+
+    this.inv.mat += mat;
+    this.mp += mp;
+    this.stats.rad += radGain;
+    this.stats.san  += this.exploreBonus;
+    this.stats.hunger = Math.max(0, this.stats.hunger - hungerCost);
+    this.stats.thirst = Math.max(0, this.stats.thirst - thirstCost);
+    this.gainRep(5);
+
+    if(isGuardian) {
+      this.stats.san = Math.min(100, this.stats.san + 5);
+      this.log(`🗺️ Jelajah [Stamina: ${this.staminaLeft}/${this.staminaMax}]: +${mat}🔩 +${mp}🧬 +${radGain}☢️ -${hungerCost}🍖 -${thirstCost}💧 🛡️ +5 Sanity`, 'info');
+    } else {
+      this.log(`🗺️ Jelajah [Stamina: ${this.staminaLeft}/${this.staminaMax}]: +${mat}🔩 +${mp}🧬 +${radGain}☢️ -${hungerCost}🍖 -${thirstCost}💧`, 'info');
+    }
+
+    if(this.staminaLeft === 0) this.log('⚡ Stamina habis hari ini. Istirahat atau lanjut hari.', 'warning');
+
+    this.randomEvent();
+    this.check(); this.updateUI();
+  }
+
+  useMeds() {
+    if(this.over || this.inv.meds <= 0) return;
+    this.inv.meds--;
+    const heal = 25;
+    const radHeal = 30;
+    this.stats.hp = Math.min(100, this.stats.hp + heal);
+    this.stats.rad = Math.max(0, this.stats.rad - radHeal);
+    this.log(`💊 Obat: +${heal} HP, -${radHeal} Rad`,'success');
+    this.check(); this.updateUI();
+  }
+
+  gainRep(amt) {
+    if(!this.faction) return;
+    if(this.leaderBonus) amt += 10;
+    this.factions[this.faction].rep = Math.min(100, this.factions[this.faction].rep + amt);
+    this.log(`${FACTIONS[this.faction].icon} +${amt} Rep dengan ${this.factions[this.faction].name}`,'faction');
+    this.renderFactions();
+  }
+
+  nextDay() {
+    if(this.over) return;
+    this.day++;
+    // Reset stamina & tidur harian
+    this.staminaLeft = this.staminaMax;
+    this.restedToday = false;
+
+    // Save state check
+    const saved = localStorage.getItem('zonaerh_save');
+
+    // Daily decay
+    const sanDecay = Math.floor(3 * (1 - this.sanDecayReduce));
+    this.stats.hunger -= 15;
+    this.stats.thirst -= 20;
+    this.stats.rad += Math.floor(8 * (1 - this.radResist));
+    this.stats.san -= sanDecay;
+
+    // Faction bonuses
+    if(this.faction === 'scientists') this.mp += 1;
+    if(this.faction === 'merchants') { this.inv.food += 2; this.inv.water += 2; }
+
+    // Passive generation
+    if(this.baseWater > 0) { this.inv.water += this.baseWater; this.log(`🚰 Purifier: +${this.baseWater} Air`,'info'); }
+    if(this.baseFoodGen > 0) { this.inv.food += this.baseFoodGen; }
+    if(this.clinicBuilt) { this.inv.meds += 1; this.log('🏥 Klinik: +1 Obat','info'); }
+    if(this.baseRegen > 0) this.stats.hp = Math.min(100, this.stats.hp + this.baseRegen);
+
+    // Mutant body bonus
+    if(this.mutantBody && this.stats.rad > 60) {
+      this.stats.hp = Math.min(100, this.stats.hp + 5);
+      this.log('🧬 Tubuh Mutan aktif! +5 HP dari radiasi tinggi','success');
+    }
+
+    // Starvation/dehydration
+    if(this.stats.hunger <= 0) {
+      const dmg = Math.floor(20 * (1 - this.damageReduce));
+      this.stats.hp -= dmg;
+      this.stats.hunger = 0;
+      this.log(`🍖 KELAPARAN! -${dmg} HP`,'danger');
+    }
+    if(this.stats.thirst <= 0) {
+      const dmg = Math.floor(25 * (1 - this.damageReduce));
+      this.stats.hp -= dmg;
+      this.stats.thirst = 0;
+      this.log(`💧 KEHAUSAN! -${dmg} HP`,'danger');
+    }
+    if(this.stats.rad >= 100) {
+      this.stats.hp -= 30;
+      this.log('☢️ RADIASI KRITIS! -30 HP','danger');
+    }
+
+    // Faction rep passive
+    if(this.faction && Math.random() < 0.25) this.gainRep(3);
+
+    this.randomEvent();
+    this.check();
+    this.updateUI();
+    this.renderSkills();
+
+    localStorage.setItem('zonaerh_save', JSON.stringify({ day:this.day, stats:this.stats, inv:this.inv, mp:this.mp, skillLevels:this.skillLevels, rooms:this.rooms, faction:this.faction, factions:this.factions }));
+
+    if(this.day >= 100 && !this.over) this.ending();
+  }
+
+  randomEvent() {
+    // comms building reduces bad events
+    const chance = this.commsBuilt ? 0.25 : 0.4;
+    if(Math.random() > chance) return;
+
+    // 40% chance interactive event, 60% passive
+    if(Math.random() < 0.4 && !this.over) {
+      this.showChoice(CHOICE_EVENTS[Math.floor(Math.random()*CHOICE_EVENTS.length)]);
+    } else {
+      const ev = PASSIVE_EVENTS[Math.floor(Math.random()*PASSIVE_EVENTS.length)];
+      ev.effect(this);
+      this.log(ev.text, ev.type);
+    }
+    this.renderSkills();
+    this.renderFactions();
+    this.check();
+    this.updateUI();
+  }
+
+  showChoice(ev) {
+    document.getElementById('choice-title').textContent = ev.title;
+    document.getElementById('choice-desc').textContent = ev.desc;
+    const btns = document.getElementById('choice-btns');
+    btns.innerHTML = '';
+    ev.choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span class="choice-icon">${c.icon}</span> ${c.text}`;
+      btn.onclick = () => {
+        c.effect(this);
+        document.getElementById('choice-overlay').classList.remove('open');
+        this.check();
+        this.updateUI();
+        this.renderSkills();
+        this.renderCrafting();
+      };
+      btns.appendChild(btn);
+    });
+    document.getElementById('choice-overlay').classList.add('open');
+  }
+
+  check() {
+    Object.keys(this.stats).forEach(k => {
+      this.stats[k] = Math.max(0, Math.min(100, Math.floor(this.stats[k])));
+    });
+    if(this.stats.hp <= 0 && !this.over) {
+      this.showEnding('lose','💀','GUGUR','Kesehatanmu habis di tengah-tengah zona terlarang. Zona Merah mengklaimmu.');
+    } else if(this.stats.san <= 0 && !this.over) {
+      this.showEnding('lose','🤯','KEGILAAN','Pikiranmu terbelah oleh tekanan nuklir. Kamu berjalan telanjang ke epicenter radiasi.');
+    }
+  }
+
+  ending() {
+    const f = this.faction;
+    const rep = f ? this.factions[f].rep : 0;
+    const roomsBuilt = Object.values(this.rooms).filter(r => r.built).length;
+
+    if(f && rep >= 80) {
+      const endings = {
+        military:  ['🎖️','JENDERAL','Dengan kepemimpinanmu, pasukan militer merebut kembali kota. Namamu terukir dalam sejarah zona nuklir.'],
+        scientists:['🔬','PENEMU ANTIDOT','Riset mutasimu menghasilkan antidot yang menyelamatkan jutaan nyawa. Dunia kembali aman.'],
+        guardians: ['🛡️','PELINDUNG ABADI','Kamu mengorbankan segalanya untuk orang lain. Komunitas survivor menyebutmu pahlawan sejati.'],
+        merchants: ['💰','MAGNATE NUKLIR','Jaringan dagangmu menghubungkan semua survivor. Ekonomi baru lahir dari abunya.'],
+      };
+      const [ico, tit, desc] = endings[f];
+      this.showEnding('win', ico, tit, desc);
+    } else if(roomsBuilt >= 7) {
+      this.showEnding('win', '🏗️', 'ARSITEK BERTAHAN', 'Sheltermu adalah yang terbaik di zona nuklir. Survivor lain berdatangan mencari perlindungan.');
+    } else if(this.stats.rad > 80) {
+      this.showEnding('win', '🧬', 'MUTAN SUPREME', 'Radiasi mengubahmu. Kamu bukan lagi manusia biasa — kamu adalah evolusi berikutnya.');
+    } else {
+      this.showEnding('win', '🏆', 'PENYINTAS SEJATI', `Kamu bertahan 100 hari di neraka nuklir. ${this.mp} mutation points dikumpulkan. Tak ada yang menyangkamu bisa bertahan.`);
+    }
+  }
+
+  showEnding(type, emoji, title, desc) {
+    this.over = true;
+    localStorage.removeItem('zonaerh_save');
+    document.getElementById('end-emoji').textContent = emoji;
+    document.getElementById('end-title').textContent = title;
+    document.getElementById('end-title').className = 'ending-title ' + (type === 'win' ? 'ending-win' : 'ending-lose');
+    document.getElementById('end-desc').textContent = desc;
+    const roomsBuilt = Object.values(this.rooms).filter(r => r.built).length;
+    document.getElementById('end-stats').innerHTML = `
+      <div class="ending-stat"><div class="ending-stat-val">${this.day}</div><div class="ending-stat-label">Hari Bertahan</div></div>
+      <div class="ending-stat"><div class="ending-stat-val">${this.mp}</div><div class="ending-stat-label">Mutation Points</div></div>
+      <div class="ending-stat"><div class="ending-stat-val">${roomsBuilt}/9</div><div class="ending-stat-label">Ruangan Dibangun</div></div>
+      <div class="ending-stat"><div class="ending-stat-val">${this.faction ? this.factions[this.faction].rep : 0}</div><div class="ending-stat-label">Reputasi Faksi</div></div>
+    `;
+    document.getElementById('ending-overlay').classList.add('open');
+  }
+
+  restart() {
+    document.getElementById('ending-overlay').classList.remove('open');
+    document.getElementById('choice-overlay').classList.remove('open');
+    document.getElementById('event-log').innerHTML = '<div class="log-entry log-info"><span class="day-tag">[H1]</span>Selamat datang kembali, Penyintas. Bertahanlah 100 hari.</div>';
+    this.init();
+  }
+
+  log(msg, type='info') {
+    const log = document.getElementById('event-log');
+    const el = document.createElement('div');
+    el.className = `log-entry log-${type}`;
+    el.innerHTML = `<span class="day-tag">[H${this.day}]</span>${msg}`;
+    log.insertBefore(el, log.firstChild);
+    while(log.children.length > 30) log.removeChild(log.lastChild);
+  }
+
+  toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  updateUI() {
+    document.getElementById('day-num').textContent = this.day;
+    document.getElementById('day-progress').style.width = (this.day) + '%';
+
+    const stats = [
+      ['hp','hp'], ['hunger','hunger'], ['thirst','thirst'], ['rad','rad'], ['san','san']
+    ];
+    stats.forEach(([stat, key]) => {
+      document.getElementById(`val-${key}`).textContent = this.stats[stat];
+      document.getElementById(`bar-${key}`).style.width = this.stats[stat] + '%';
+    });
+
+    document.getElementById('inv-food').textContent  = this.inv.food;
+    document.getElementById('inv-water').textContent = this.inv.water;
+    document.getElementById('inv-meds').textContent  = this.inv.meds;
+    document.getElementById('inv-mat').textContent   = this.inv.mat;
+
+    // critical highlights
+    document.getElementById('card-hp').classList.toggle('critical', this.stats.hp < 30);
+    document.getElementById('card-rad').classList.toggle('critical', this.stats.rad > 70);
+    document.getElementById('card-hunger').classList.toggle('critical', this.stats.hunger < 20);
+    document.getElementById('card-thirst').classList.toggle('critical', this.stats.thirst < 20);
+    document.getElementById('card-san').classList.toggle('critical', this.stats.san < 20);
+
+    // btn states
+    document.getElementById('btn-eat').disabled = this.inv.food <= 0 || this.stats.hunger >= 100;
+    document.getElementById('btn-drink').disabled = this.inv.water <= 0 || this.stats.thirst >= 100;
+    document.getElementById('btn-meds').disabled = this.inv.meds <= 0;
+    document.getElementById('btn-next').disabled = this.over;
+    document.getElementById('btn-scavenge').disabled = this.staminaLeft <= 0;
+    document.getElementById('btn-explore').disabled = this.staminaLeft <= 0;
+    document.getElementById('btn-rest').disabled = this.restedToday;
+
+    // Stamina display
+    const stEl = document.getElementById('stamina-display');
+    const stColor = this.staminaLeft === 0 ? 'var(--red)' : this.staminaLeft === 1 ? 'var(--orange)' : 'var(--yellow)';
+    stEl.innerHTML = `<span style="color:${stColor}">⚡ ${this.staminaLeft}/${this.staminaMax} Stamina</span>`;
+
+    this.renderCrafting();
+  }
+}
+
+// Load save
+const G = new Game();
+try {
+  const save = localStorage.getItem('zonaerh_save');
+  if(save) {
+    const s = JSON.parse(save);
+    Object.assign(G, s);
+    G.over = false;
+    G.renderAll();
+    G.updateUI();
+    G.log('💾 Game dilanjutkan dari simpanan terakhir.','info');
+  }
+} catch(e) { localStorage.removeItem('zonaerh_save'); }
+</script>
+<!-- Install Banner PWA -->
+<div id="install-banner" style="display:none;position:fixed;bottom:0;left:0;right:0;background:#0d0d15;border-top:2px solid #ff2222;padding:14px 16px;z-index:9000;display:none;align-items:center;justify-content:space-between;gap:10px;">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img src="icon-192.png" style="width:40px;height:40px;border-radius:8px;">
+    <div>
+      <div style="font-family:Barlow,sans-serif;font-weight:700;font-size:0.9em;color:#e8eaf0;">Zona Merah</div>
+      <div style="font-size:0.75em;color:#8890aa;">Install sebagai aplikasi HP</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;">
+    <button onclick="document.getElementById('install-banner').style.display='none'" style="background:transparent;border:1px solid #333;color:#8890aa;padding:8px 12px;border-radius:6px;cursor:pointer;font-family:Barlow,sans-serif;font-size:0.8em;">Nanti</button>
+    <button id="install-btn" style="background:linear-gradient(135deg,rgba(255,34,34,0.3),rgba(200,0,0,0.15));border:1px solid #ff2222;color:white;padding:8px 16px;border-radius:6px;cursor:pointer;font-family:Barlow,sans-serif;font-weight:700;font-size:0.85em;">⬇ INSTALL</button>
+  </div>
+</div>
+
+<script>
+// Register Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js')
+      .then(reg => console.log('[PWA] Service Worker registered:', reg.scope))
+      .catch(err => console.log('[PWA] SW error:', err));
+  });
+}
+
+// Install prompt
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  const banner = document.getElementById('install-banner');
+  banner.style.display = 'flex';
+});
+
+document.getElementById('install-btn')?.addEventListener('click', () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(result => {
+    if (result.outcome === 'accepted') {
+      document.getElementById('install-banner').style.display = 'none';
+    }
+    deferredPrompt = null;
+  });
+});
+
+window.addEventListener('appinstalled', () => {
+  document.getElementById('install-banner').style.display = 'none';
+  deferredPrompt = null;
+});
+</script>
+</body>
+</html>
